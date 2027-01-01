@@ -1,7 +1,12 @@
-"""Check every number of the final paper against the 63 saved run files, and the saved result tables against a recomputation.
+"""Check every number of the final paper against the saved run files, and the saved result tables against a recomputation.
 
 Usage:  python verify_results.py [--runs ../4_Results/run_files] [--saved ../4_Results/tables] [--out ../4_Results/number_check]
-                                 [--zip moat_results_full.zip]   (optional: the original Colab archive, for the write times)
+                                 [--local ../4_Results/PC_result] [--zip moat_results_full.zip]
+  --runs   the 63 run files of the main runs (Google Colab)
+  --saved  the result tables saved by the main runs
+  --local  the re-run of the same 63 runs on a local PC with a GPU (Section V-F of the paper): a results folder with runs/ and the
+           saved tables, exactly as the code writes it. Skipped if the folder is missing.
+  --zip    optional: the original Colab archive, for the write times
 A new full run:  python verify_results.py --runs <out>/moat_results/full/runs --saved <out>/moat_results/full
                                           --zip <out>/moat_results_full.zip --out <a new folder>
 (numbers of the paper that the new run does not give show as FAIL).
@@ -9,7 +14,8 @@ A new full run:  python verify_results.py --runs <out>/moat_results/full/runs --
 Needs only numpy. Nothing is trained: every number is recomputed from the saved 11 x 11 x 2 result tables (for the model of node i on the
 test rows of node j: the share of normal rows without an alarm, and the share of attack rows found), with the same rules as the notebook.
 Writes checks.csv (one line per number of the paper), saved_tables.csv (the saved CSV files against the recomputation), provenance.csv
-(when each run file was written on Colab; only with --zip), split.csv (the node split, worked out from the class sizes), false_alarms.csv, and summary.txt.
+(when each run file was written on Colab; only with --zip), split.csv (the node split, worked out from the class sizes), false_alarms.csv,
+colab_vs_local_gpu.csv and local_gpu_identity.csv (the two machines compared; only with --local), and summary.txt.
 """
 import argparse
 import csv
@@ -26,6 +32,8 @@ TOP = os.path.join(HERE, '..')
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument('--runs', default=os.path.join(TOP, '4_Results', 'run_files'))
 parser.add_argument('--saved', default=os.path.join(TOP, '4_Results', 'tables'))
+parser.add_argument('--local', default=os.path.join(TOP, '4_Results', 'PC_result'),
+                    help='the re-run on a local GPU: a results folder with runs/ and the saved tables (skipped if missing)')
 parser.add_argument('--zip', default=None, help='optional: the Colab archive moat_results_full.zip, to check when each run '
                                                 'file was written (it is kept in MOAT_Final_Project, not here)')
 parser.add_argument('--out', default=os.path.join(TOP, '4_Results', 'number_check'))
@@ -48,22 +56,30 @@ PAPER = {data: {tuple(map(int, pair.split('-'))) for pair in text.split()} for d
 PAPER_BANDS = {'Plain': (2, 0, 0), 'Bootstrapping': (9, 4, 9), 'Averaging': (3, 8, 3), 'Both (MOAT)': (17, 7, 7)}
 
 
-def file_of(part, name, seed):
-    return os.path.join(ARGS.runs, re.sub(r'[^A-Za-z0-9]+', '_', f'{part} {name} seed {seed}') + '.json')
+def file_of(part, name, seed, runs=None):
+    return os.path.join(runs or ARGS.runs, re.sub(r'[^A-Za-z0-9]+', '_', f'{part} {name} seed {seed}') + '.json')
 
 
 # ------------------------------------------------------------------ load every run file
 PARTS = ([('cnn', d) for d in DATA] + [('cnn alone', 'Both (MOAT)'), ('cnn 4x', 'Both (MOAT)')] +
          [(p, d) for p in ('classical', 'svm federated') for d in DATA] + [('features', v) for v in VARIANTS])
-RES, RAW = {}, {}                        # (method, data, seed) -> 11 x 11 x 2 array; (part, name, seed) -> the whole file
-for part, name in PARTS:
-    for seed in SEEDS:
-        with open(file_of(part, name, seed)) as f:
-            raw = json.load(f)
-        RAW[(part, name, seed)] = raw
-        for method, result in raw['result'].items():
-            RES[(method, 'Both (MOAT)' if part == 'features' else name, seed)] = np.array(result, dtype=float)
-assert len(RAW) == 63, len(RAW)
+
+
+def load_runs(runs):
+    """(method, data, seed) -> 11 x 11 x 2 array; (part, name, seed) -> the whole file."""
+    res, raw = {}, {}
+    for part, name in PARTS:
+        for seed in SEEDS:
+            with open(file_of(part, name, seed, runs)) as f:
+                r = json.load(f)
+            raw[(part, name, seed)] = r
+            for method, result in r['result'].items():
+                res[(method, 'Both (MOAT)' if part == 'features' else name, seed)] = np.array(result, dtype=float)
+    assert len(raw) == 63, len(raw)
+    return res, raw
+
+
+RES, RAW = load_runs(ARGS.runs)
 
 
 def acc(r):
@@ -84,23 +100,26 @@ def own(r):
     return round(float(acc(r).diagonal().mean()), 1)
 
 
-def found(method, data):
-    return [pairs(RES[(method, data, s)]) for s in SEEDS]
+def found(method, data, res=None):
+    res = RES if res is None else res
+    return [pairs(res[(method, data, s)]) for s in SEEDS]
 
 
-def in_two(method, data):
-    sets = found(method, data)
+def in_two(method, data, res=None):
+    sets = found(method, data, res)
     return {p for p in set.union(*sets) if sum(p in s for s in sets) >= 2}
 
 
-def mean(method, data, what):
-    f = {'pairs': lambda r: len(pairs(r)), 'same': lambda r: len(pairs(r) & PAPER[data]), 'own': own}[what]
-    return float(np.mean([f(RES[(method, data, s)]) for s in SEEDS]))
+MEASURE = {'pairs': lambda r, d: len(pairs(r)), 'same': lambda r, d: len(pairs(r) & PAPER[d]), 'own': lambda r, d: own(r)}
 
 
-def values(method, data, what):
-    f = {'pairs': lambda r: len(pairs(r)), 'same': lambda r: len(pairs(r) & PAPER[data]), 'own': own}[what]
-    return [f(RES[(method, data, s)]) for s in SEEDS]
+def values(method, data, what, res=None):
+    res = RES if res is None else res
+    return [MEASURE[what](res[(method, data, s)], data) for s in SEEDS]
+
+
+def mean(method, data, what, res=None):
+    return float(np.mean(values(method, data, what, res)))
 
 
 def spread(v):
@@ -115,12 +134,12 @@ def text(pset):
 
 # ------------------------------------------------------------------ 1. the saved tables against a recomputation
 saved_rows = []
-
-
-def saved_file(sub, name):
-    """A saved table: flat in <saved> (as in 4_Results/tables, and as a new run writes it) or in <saved>/<sub>/ (MOAT_Final_Project)."""
-    path = os.path.join(ARGS.saved, sub, name)
-    return path if os.path.exists(path) else os.path.join(ARGS.saved, name)
+METHODS = ['CNN, federated', 'CNN alone', 'CNN, 4x training', 'SVM, federated'] + MODELS + ['Voting']
+LABEL = {('CNN, federated', 'Plain'): 'Federated', ('CNN, federated', 'Bootstrapping'): 'Bootstrapping only',
+         ('CNN, federated', 'Averaging'): 'Averaging only', ('CNN, federated', 'Both (MOAT)'): 'MOAT',
+         ('CNN alone', 'Both (MOAT)'): 'MOAT, every node alone', ('CNN, 4x training', 'Both (MOAT)'): 'MOAT, 4x training per round'}
+FEATURES_LEFT = {'all features': 78, 'PCA, 10 parts': 10, 'PCA, 20 parts': 20, 'without port': 77, 'without flags': 66,
+                 'without timing': 55, 'without rates and windows': 65, 'without sizes and counts': 49}
 
 
 def compare_table(name, path, recomputed):
@@ -142,76 +161,81 @@ def compare_table(name, path, recomputed):
                            status='PASS' if n_same == n_all and n_all else 'FAIL'))
 
 
-# all_runs.csv: method, data, seed, pairs, same, own
-METHOD_OF = {'cnn': 'CNN, federated', 'cnn alone': 'CNN alone', 'cnn 4x': 'CNN, 4x training', 'svm federated': 'SVM, federated'}
-with open(saved_file('Seed_Results', 'all_runs.csv'), newline='', encoding='utf-8') as f:
-    all_runs = list(csv.DictReader(f))
-n_ok = 0
-for row in all_runs:
-    r = RES[(row['method'], row['data'], int(row['seed']))]
-    ok = (int(row['pairs']) == len(pairs(r)) and int(row['same']) == len(pairs(r) & PAPER[row['data']])
-          and float(row['own']) == own(r))
-    n_ok += ok
-    if not ok:
-        saved_rows.append(dict(table='all_runs.csv', row=f"{row['method']} {row['data']} {row['seed']}", column='pairs/same/own',
-                               saved=f"{row['pairs']}/{row['same']}/{row['own']}", recomputed=f'{len(pairs(r))}/-/{own(r)}', status='DIFFERS'))
-saved_rows.append(dict(table='all_runs.csv', row='(all)', column='(all)', saved=f'{len(all_runs)} rows', recomputed=f'{n_ok} equal',
-                       status='PASS' if n_ok == len(all_runs) == 102 else 'FAIL'))     # 12 + 3 + 3 CNN, 72 classical, 12 SVM
+def check_saved(res, raw, saved, tag=''):
+    """Compare the tables that a run saved with a recomputation from its run files. Returns the saved cost.csv as a dict."""
+    def saved_file(sub, name):
+        """Flat in <saved> (as in 4_Results/tables, and as a new run writes it) or in <saved>/<sub>/ (MOAT_Final_Project)."""
+        path = os.path.join(saved, sub, name)
+        return path if os.path.exists(path) else os.path.join(saved, name)
 
-# extension_{pairs,same,own}.csv: method x data, 'mean (low-high)'
-METHODS = ['CNN, federated', 'CNN alone', 'CNN, 4x training', 'SVM, federated'] + MODELS + ['Voting']
-for what in ('pairs', 'same', 'own'):
+    # all_runs.csv: method, data, seed, pairs, same, own
+    with open(saved_file('Seed_Results', 'all_runs.csv'), newline='', encoding='utf-8') as f:
+        all_runs = list(csv.DictReader(f))
+    n_ok = 0
+    for row in all_runs:
+        r = res[(row['method'], row['data'], int(row['seed']))]
+        ok = (int(row['pairs']) == len(pairs(r)) and int(row['same']) == len(pairs(r) & PAPER[row['data']])
+              and float(row['own']) == own(r))
+        n_ok += ok
+        if not ok:
+            saved_rows.append(dict(table=tag + 'all_runs.csv', row=f"{row['method']} {row['data']} {row['seed']}", column='pairs/same/own',
+                                   saved=f"{row['pairs']}/{row['same']}/{row['own']}", recomputed=f'{len(pairs(r))}/-/{own(r)}',
+                                   status='DIFFERS'))
+    saved_rows.append(dict(table=tag + 'all_runs.csv', row='(all)', column='(all)', saved=f'{len(all_runs)} rows',
+                           recomputed=f'{n_ok} equal', status='PASS' if n_ok == len(all_runs) == 102 else 'FAIL'))  # 18 CNN, 72 classical, 12 SVM
+
+    # extension_{pairs,same,own}.csv: method x data, 'mean (low-high)'
+    for what in ('pairs', 'same', 'own'):
+        rec = {}
+        for m in METHODS:
+            for d in DATA:
+                if (m, d, 1) in res:
+                    rec[(m, d)] = spread(values(m, d, what, res))
+        compare_table(f'{tag}extension_{what}.csv', saved_file('Evaluation_Metrics', f'extension_{what}.csv'), rec)
+
+    # reproduction.csv
     rec = {}
-    for m in METHODS:
+    for (m, d), label in LABEL.items():
+        rs = [res[(m, d, s)] for s in SEEDS]
+        rec[(label, 'paper: pairs (>90, 80-90, 70-80%)')] = f'{len(PAPER[d])} {PAPER_BANDS[d]}'
+        rec[(label, 'here: pairs per seed')] = ', '.join(str(len(pairs(r))) for r in rs)
+        rec[(label, 'mean (range)')] = spread(len(pairs(r)) for r in rs)
+        rec[(label, 'mean (>90, 80-90, 70-80%)')] = ', '.join(f'{v:.1f}' for v in np.mean([bands(r) for r in rs], axis=0))
+        rec[(label, 'the same as the paper')] = spread(len(pairs(r) & PAPER[d]) for r in rs)
+        rec[(label, 'own attack (%)')] = spread(own(r) for r in rs)
+    compare_table(tag + 'reproduction.csv', saved_file('Evaluation_Metrics', 'reproduction.csv'), rec)
+
+    # fewer_features.csv
+    rec = {}
+    for v, number in FEATURES_LEFT.items():
+        m = 'RF' if v == 'all features' else v
+        rs = [res[(m, 'Both (MOAT)', s)] for s in SEEDS]
+        rec[(v, 'how many')] = str(number)
+        rec[(v, 'unseen pairs')] = spread(len(pairs(r)) for r in rs)
+        rec[(v, 'the same as the paper')] = spread(len(pairs(r) & PAPER['Both (MOAT)']) for r in rs)
+        rec[(v, 'own attack (%)')] = spread(own(r) for r in rs)
+    compare_table(tag + 'fewer_features.csv', saved_file('Evaluation_Metrics', 'fewer_features.csv'), rec)
+
+    # cost.csv: the rows of the classical models can be recomputed from the run files (mean over all nodes, setups and seeds)
+    cost = {}
+    with open(saved_file('Evaluation_Metrics', 'cost.csv'), newline='', encoding='utf-8') as f:
+        for row in csv.reader(f):
+            cost[row[0]] = row[1:]
+    rec = {}
+    for m in MODELS:
+        c = {k: [] for k in ('train_s', 'predict_ms', 'size_mb')}
         for d in DATA:
-            if (m, d, 1) in RES:
-                rec[(m, d)] = spread(values(m, d, what))
-    compare_table(f'extension_{what}.csv', saved_file('Evaluation_Metrics', f'extension_{what}.csv'), rec)
+            for s in SEEDS:
+                for k in c:
+                    c[k] += raw[('classical', d, s)]['cost'][m][k]
+        rec[(m, 'training (s per node)')] = str(round(np.mean(c['train_s']), 2))
+        rec[(m, 'prediction (ms per 1,000 rows)')] = str(round(np.mean(c['predict_ms']), 3))
+        rec[(m, 'size (KB per node)')] = str(round(1000 * np.mean(c['size_mb']), 1))
+    compare_table(tag + 'cost.csv (classical rows)', saved_file('Evaluation_Metrics', 'cost.csv'), rec)
+    return cost
 
-# reproduction.csv
-LABEL = {('CNN, federated', 'Plain'): 'Federated', ('CNN, federated', 'Bootstrapping'): 'Bootstrapping only',
-         ('CNN, federated', 'Averaging'): 'Averaging only', ('CNN, federated', 'Both (MOAT)'): 'MOAT',
-         ('CNN alone', 'Both (MOAT)'): 'MOAT, every node alone', ('CNN, 4x training', 'Both (MOAT)'): 'MOAT, 4x training per round'}
-rec = {}
-for (m, d), label in LABEL.items():
-    rs = [RES[(m, d, s)] for s in SEEDS]
-    rec[(label, 'paper: pairs (>90, 80-90, 70-80%)')] = f'{len(PAPER[d])} {PAPER_BANDS[d]}'
-    rec[(label, 'here: pairs per seed')] = ', '.join(str(len(pairs(r))) for r in rs)
-    rec[(label, 'mean (range)')] = spread(len(pairs(r)) for r in rs)
-    rec[(label, 'mean (>90, 80-90, 70-80%)')] = ', '.join(f'{v:.1f}' for v in np.mean([bands(r) for r in rs], axis=0))
-    rec[(label, 'the same as the paper')] = spread(len(pairs(r) & PAPER[d]) for r in rs)
-    rec[(label, 'own attack (%)')] = spread(own(r) for r in rs)
-compare_table('reproduction.csv', saved_file('Evaluation_Metrics', 'reproduction.csv'), rec)
 
-# fewer_features.csv
-FEATURES_LEFT = {'all features': 78, 'PCA, 10 parts': 10, 'PCA, 20 parts': 20, 'without port': 77, 'without flags': 66,
-                 'without timing': 55, 'without rates and windows': 65, 'without sizes and counts': 49}
-rec = {}
-for v, number in FEATURES_LEFT.items():
-    m = 'RF' if v == 'all features' else v
-    rs = [RES[(m, 'Both (MOAT)', s)] for s in SEEDS]
-    rec[(v, 'how many')] = str(number)
-    rec[(v, 'unseen pairs')] = spread(len(pairs(r)) for r in rs)
-    rec[(v, 'the same as the paper')] = spread(len(pairs(r) & PAPER['Both (MOAT)']) for r in rs)
-    rec[(v, 'own attack (%)')] = spread(own(r) for r in rs)
-compare_table('fewer_features.csv', saved_file('Evaluation_Metrics', 'fewer_features.csv'), rec)
-
-# cost.csv: the rows of the classical models can be recomputed from the run files (mean over all nodes, setups and seeds)
-COST = {}
-with open(saved_file('Evaluation_Metrics', 'cost.csv'), newline='', encoding='utf-8') as f:
-    for row in csv.reader(f):
-        COST[row[0]] = row[1:]
-rec = {}
-for m in MODELS:
-    c = {k: [] for k in ('train_s', 'predict_ms', 'size_mb')}
-    for d in DATA:
-        for s in SEEDS:
-            for k in c:
-                c[k] += RAW[('classical', d, s)]['cost'][m][k]
-    rec[(m, 'training (s per node)')] = str(round(np.mean(c['train_s']), 2))
-    rec[(m, 'prediction (ms per 1,000 rows)')] = str(round(np.mean(c['predict_ms']), 3))
-    rec[(m, 'size (KB per node)')] = str(round(1000 * np.mean(c['size_mb']), 1))
-compare_table('cost.csv (classical rows)', saved_file('Evaluation_Metrics', 'cost.csv'), rec)
+COST = check_saved(RES, RAW, ARGS.saved)
 
 # ------------------------------------------------------------------ 2. the node split, from the class sizes alone
 n = COUNTS[0]
@@ -327,7 +351,7 @@ check('Abstract', "MOAT with 4x local training: the paper's", '28.0', mean('CNN,
 check('Abstract', 'every node alone (CNN): pairs', '27.3', mean(A_, B, 'pairs'))
 check('Abstract', 'sharing adds about 12 pairs', '12', mean(F_, B, 'pairs') - mean(A_, B, 'pairs'), 'about')
 check('Abstract', 'linear SVM with FedAvg: pairs', '40.7', mean('SVM, federated', B, 'pairs'))
-check('Abstract', 'SVM trains about 3,300 times faster (CNN 1,784 s / SVM 0.54 s)', '3,300',
+check('Abstract', "SVM trains about 3,300 times faster on Colab's CPU (CNN 1,784 s / SVM 0.54 s)", '3,300',
       float(COST['CNN'][1]) / float(COST['SVM, federated'][1]), 'about')
 check('Abstract', 'five classical classifiers alone: fewest pairs (NB)', '10', min(mean(m, B, 'pairs') for m in MODELS))
 check('Abstract', 'five classical classifiers alone: most pairs (DT)', '35', max(mean(m, B, 'pairs') for m in MODELS))
@@ -459,7 +483,7 @@ check('Table VI', 'mean training rows of a MOAT node', '346,292', np.mean(train_
 check('V-E', 'SVM predicts about 4,900 times faster', '4,900', float(COST['CNN'][2]) / float(COST['SVM, federated'][2]), 'about')
 check('V-E', 'CNN weights uploaded by 11 nodes over 20 rounds (MB)', '854', float(COST['CNN'][3]) * 11 * 20 / 1000)
 check('V-E', 'SVM weights uploaded by 11 nodes over 20 rounds (MB)', '0.14', 79 * 8 * 11 * 20 / 1e6)
-check('V-E', 'one MOAT run with the CNN on a CPU (hours)', '5.5', 11 * float(COST['CNN'][1]) / 3600)
+check('V-E', "one MOAT run with the CNN on Colab's CPU (hours)", '5.5', 11 * float(COST['CNN'][1]) / 3600)
 check('V-E', 'KNN is the slowest classical model to predict', 'KNN', max(MODELS, key=lambda m: float(COST[m][2])), 'exact')
 check('V-E', 'KNN is the largest classical model', 'KNN', max(MODELS, key=lambda m: float(COST[m][3])), 'exact')
 # Section VI
@@ -492,6 +516,158 @@ check_pilot('VI-C', "averaging rows with the same destination port: pairs / the 
             'pilot of MOAT_CICIDS2017_v3 (seed 42), Colab output of 22 Dec 2026; no run file')
 check_pilot('VI-C', 'N-BaIoT pilot: no gain from the data steps (five seeds)', 'MOAT - plain FedAvg = -0.2 pairs',
             'MOAT_Reproduction.ipynb (N-BaIoT), Colab output of 21 Dec 2026; no run file')
+
+# ------------------------------------------------------------------ 6. the re-run on a local GPU (Section V-F, Table VII)
+# The same code, data, settings and seeds as the Colab runs, run again on a local PC whose CNN parts ran on a CUDA GPU (the code runs
+# them only when PyTorch finds one). The run files record each run's time, not the GPU model or the library versions.
+LOCAL = ARGS.local if ARGS.local and os.path.isdir(os.path.join(ARGS.local, 'runs')) else None
+identity_rows, comparison_rows, local_lines = [], [], []
+if LOCAL:
+    RES_L, RAW_L = load_runs(os.path.join(LOCAL, 'runs'))
+    COST_L = check_saved(RES_L, RAW_L, LOCAL, 'local GPU: ')
+
+    # 6a. table by table: identical, or how far apart
+    GROUP = {'cnn': 'CNN (all six setups)', 'cnn alone': 'CNN (all six setups)', 'cnn 4x': 'CNN (all six setups)',
+             'svm federated': 'Linear SVM, FedAvg (E2)', 'features': 'RF with fewer features (E3)'}
+    ident = {}
+    for (part, name, seed), raw in RAW.items():
+        for method in raw['result']:
+            key = (method, B if part == 'features' else name, seed)
+            a, b = RES[key], RES_L[key]
+            g = GROUP.get(part, f'{method} (E1)')
+            d = ident.setdefault(g, dict(tables=0, identical=0, same_pairs=0, changes=0, largest=0.0))
+            d['tables'] += 1
+            d['identical'] += bool(np.array_equal(a, b))
+            flips = len(pairs(a) ^ pairs(b))
+            d['same_pairs'] += flips == 0
+            d['changes'] += flips
+            d['largest'] = max(d['largest'], float(np.abs(acc(a) - acc(b)).max()))
+    for g, d in ident.items():
+        identity_rows.append(dict(model=g, tables=d['tables'], identical_tables=d['identical'], tables_with_the_same_pairs=d['same_pairs'],
+                                  pairs_that_change_in_total=d['changes'],
+                                  largest_change_of_attack_accuracy_points=round(d['largest'], 2)))
+    IDENT = {r['model']: r for r in identity_rows}
+
+    # 6b. the two machines side by side (the comparison table of the README)
+    ENV = {'colab': 'Google Colab: CNN on a free T4 GPU, other models on the CPU (main results)',
+           'local': 'Local PC: CNN on a CUDA GPU (model not recorded), other models on the CPU'}
+    EXPERIMENT = {'CNN, federated': 'Reproduction', 'CNN alone': 'Ablation: every node alone', 'CNN, 4x training': 'Ablation: 4x local training',
+                  'SVM, federated': 'E2: linear SVM with FedAvg', 'Voting': 'E1: voting of the five, each node alone'}
+    SETUP = {'Plain': 'plain data, 50% of the rows per round', 'Bootstrapping': 'bootstrapping, 12.5% of the rows per round',
+             'Averaging': 'averaging, 50% of the rows per round', B: "MOAT's data (both steps), 12.5% of the rows per round"}
+    MODEL = {'CNN, federated': 'CNN with FedAvg', 'CNN alone': 'CNN, no sharing', 'CNN, 4x training': 'CNN with FedAvg',
+             'SVM, federated': 'linear SVM (SGD, hinge loss) with FedAvg', 'DT': 'decision tree', 'RF': 'random forest',
+             'KNN': 'k-nearest neighbours', 'NB': 'naive Bayes', 'SVM': 'linear SVM, no sharing', 'Voting': 'soft voting of the five'}
+
+    def add_row(experiment, env, model, dataset, configuration, result, observation):
+        """One row of colab_vs_local_gpu.csv, with the columns of the comparison table of the README."""
+        comparison_rows.append({'Experiment': experiment, 'Environment': ENV[env], 'Model/Method': model, 'Dataset': dataset,
+                                'Configuration': configuration, 'Actual Result': result,
+                                'Observation': 'main result' if env == 'colab' else observation})
+
+    for m in METHODS + VARIANTS:
+        for d in DATA:
+            if (m, d, 1) not in RES:
+                continue
+            experiment = EXPERIMENT.get(m, f'E1: {m}, each node alone' if m in MODELS else f'E3: RF {m}')
+            config = SETUP[d] if m in ('CNN, federated', 'CNN alone', 'CNN, 4x training', 'SVM, federated') else (
+                f"{SETUP[d].split(',')[0]}, 20,000 rows per node")
+            if m == 'CNN, 4x training':
+                config = "MOAT's data (both steps), 50% of the rows per round"
+            config += ', 20 rounds, seeds 1-3' if m in ('CNN, federated', 'CNN, 4x training', 'SVM, federated', 'CNN alone') else ', seeds 1-3'
+            cells = {}
+            for env, res in (('colab', RES), ('local', RES_L)):
+                cells[env] = (f"{spread(values(m, d, 'pairs', res))} unseen pairs, {mean(m, d, 'same', res):.1f} of the paper's, "
+                              f"own attack {mean(m, d, 'own', res):.1f}%")
+            same_tables = all(np.array_equal(RES[(m, d, s)], RES_L[(m, d, s)]) for s in SEEDS)
+            same_pairs = all(pairs(RES[(m, d, s)]) == pairs(RES_L[(m, d, s)]) for s in SEEDS)
+            change = mean(m, d, 'pairs', RES_L) - mean(m, d, 'pairs')
+            obs = ('identical results in all three seeds' if same_tables else
+                   'the same pairs in all three seeds' if same_pairs else
+                   'other pairs, the same mean count' if abs(change) < 0.05 else f'mean changes by {change:+.1f} pairs')
+            for env in ('colab', 'local'):
+                add_row(experiment, env, MODEL.get(m, 'random forest'), 'CIC-IDS2017 (MachineLearningCVE), 11 nodes', config, cells[env], obs)
+    for model, key in (('CNN with FedAvg', 'CNN'), ('linear SVM with FedAvg', 'SVM, federated')):
+        for env, cost in (('colab', COST), ('local', COST_L)):
+            add_row('E4: cost per node', env, model, 'CIC-IDS2017, an average MOAT node',
+                    'timed on the CPU of the machine, scaled to 865,729 rows',
+                    f'training {cost[key][1]} s, prediction {cost[key][2]} ms per 1,000 rows, size {cost[key][3]} KB', 'depends on the CPU')
+    minutes = {env: sum(r['minutes'] for r in raw.values()) for env, raw in (('colab', RAW), ('local', RAW_L))}
+    for env in ('colab', 'local'):
+        add_row('Run time', env, 'all 63 runs', 'CIC-IDS2017', 'sum of the run times recorded in the run files',
+                f'{minutes[env] / 60:.1f} h', 'depends on the machine')
+
+    # 6c. the numbers of the paper
+    FL = lambda m, d, w: mean(m, d, w, RES_L)
+    order_l = all(len(pairs(RES_L[(F_, B, s)])) > len(pairs(RES_L[(F_, 'Bootstrapping', s)])) > len(pairs(RES_L[(F_, 'Averaging', s)]))
+                  > len(pairs(RES_L[(F_, 'Plain', s)])) for s in SEEDS)
+    cnn_setups = [(F_, d) for d in DATA] + [(A_, B), ('CNN, 4x training', B)]
+    largest_cnn = max(abs(FL(m, d, 'pairs') - mean(m, d, 'pairs')) for m, d in cnn_setups)
+    union_both = sum(len((set.union(*found(F_, d)) | set.union(*found(F_, d, RES_L))) & PAPER[d]) for d in DATA)
+    every_both = sum(len(set.intersection(*(found(F_, d) + found(F_, d, RES_L))) & PAPER[d]) for d in DATA)
+    union_l = sum(len(set.union(*found(F_, d, RES_L)) & PAPER[d]) for d in DATA)
+    every_l = sum(len(set.intersection(*found(F_, d, RES_L)) & PAPER[d]) for d in DATA)
+    fpr_l = [fpr_own(RES_L[(F_, B, s)]) for s in SEEDS]
+    ratio_l = float(COST_L['CNN'][1]) / float(COST_L['SVM, federated'][1])
+    moat_minutes = lambda raw: np.mean([raw[(p, B, s)]['minutes'] for p in ('cnn', 'cnn alone') for s in SEEDS])
+    dt_change = {d: FL('DT', d, 'pairs') - mean('DT', d, 'pairs') for d in DATA}
+
+    check('Abstract', 'local GPU: largest change of a CNN mean between the machines (several pairs)', '4.7', largest_cnn)
+    check('V-F', 'local GPU: run files read', '63', len(RAW_L))
+    for g in ('KNN (E1)', 'NB (E1)', 'Linear SVM, FedAvg (E2)'):
+        check('V-F', f'{g}: identical tables on both machines', '12 of 12', f"{IDENT[g]['identical_tables']} of {IDENT[g]['tables']}", 'exact')
+    for g in ('DT (E1)', 'RF (E1)', 'Voting (E1)'):
+        check('V-F', f'{g}: tables that differ between the machines', '12 of 12',
+              f"{IDENT[g]['tables'] - IDENT[g]['identical_tables']} of {IDENT[g]['tables']}", 'exact')
+    check('V-F', 'CNN: tables that differ between the machines (every run)', '18 of 18',
+          f"{IDENT['CNN (all six setups)']['tables'] - IDENT['CNN (all six setups)']['identical_tables']} of 18", 'exact')
+    check('V-F', 'DT: largest change of a mean between the machines (pairs)', '5.7', max(abs(x) for x in dt_change.values()))
+    check('V-F', 'DT: the largest change is on averaging only', 'Averaging', max(dt_change, key=lambda d: abs(dt_change[d])), 'exact')
+    check('V-F', "local GPU: the four setups come in the paper's order in every seed", 'True', order_l, 'exact')
+    check('V-F', 'averaging only on Colab: mean (range)', '16.3 (15-18)', spread(values(F_, 'Averaging', 'pairs')), 'exact')
+    check('V-F', 'averaging only on the local GPU: mean (range)', '11.7 (11-13)', spread(values(F_, 'Averaging', 'pairs', RES_L)), 'exact')
+    check('V-F', "averaging only on the local GPU is below the paper's 14", 'True', FL(F_, 'Averaging', 'pairs') < 14, 'exact')
+    check('V-F', "both machines: paper's 69 pairs found in at least one of the six runs", '68', union_both)
+    check('V-F', 'local PC: the CNN trains about 860 times slower than the federated SVM', '860', ratio_l, 'about')
+    for (m, d), label, c, l in (((F_, 'Plain'), 'CNN, plain FedAvg', '5.0 (2.0)', '5.0 (2.0)'),
+                                ((F_, 'Bootstrapping'), 'CNN, bootstrapping only', '29.3 (19.7)', '29.7 (19.3)'),
+                                ((F_, 'Averaging'), 'CNN, averaging only', '16.3 (13.0)', '11.7 (9.3)'),
+                                ((F_, B), 'CNN, MOAT', '39.3 (27.7)', '35.7 (27.0)'),
+                                (('CNN, 4x training', B), 'CNN, 4x local training', '30.3 (28.0)', '31.7 (28.3)'),
+                                ((A_, B), 'CNN, every node alone', '27.3 (21.0)', '28.0 (21.3)'),
+                                (('SVM, federated', B), 'Linear SVM, FedAvg', '40.7 (27.3)', '40.7 (27.3)')):
+        for env, res, printed in (('Colab', RES, c), ('local GPU', RES_L, l)):
+            check('Table VII', f'{label}: {env}, pairs (paper\'s)', printed,
+                  f"{mean(m, d, 'pairs', res):.1f} ({mean(m, d, 'same', res):.1f})", 'exact')
+    check('Table VII', 'DT, RF, voting alone, MOAT data: Colab', '34.7, 13.3, 18.7',
+          ', '.join(f"{mean(m, B, 'pairs'):.1f}" for m in ('DT', 'RF', 'Voting')), 'exact')
+    check('Table VII', 'DT, RF, voting alone, MOAT data: local GPU', '33.0, 13.0, 19.7',
+          ', '.join(f"{FL(m, B, 'pairs'):.1f}" for m in ('DT', 'RF', 'Voting')), 'exact')
+    check('Table VII', "paper's 69 pairs: in all seeds, in any: Colab", '53, 68', f'{paper_every}, {paper_union}', 'exact')
+    check('Table VII', "paper's 69 pairs: in all seeds, in any: local GPU", '51, 61', f'{every_l}, {union_l}', 'exact')
+    check('Table VII', 'false alarms, MOAT CNN (%): Colab', '2.5', fa['false_alarms_own_mean'])
+    check('Table VII', 'false alarms, MOAT CNN (%): local GPU', '1.6', np.mean(fpr_l))
+    check('Table VII', 'training time, CNN / federated SVM, on the CPU: Colab', '3,300',
+          float(COST['CNN'][1]) / float(COST['SVM, federated'][1]), 'about')
+    check('Table VII', 'training time, CNN / federated SVM, on the CPU: local PC', '860', ratio_l, 'about')
+    check('Table VII', 'one MOAT run (minutes): Colab', '4.0', moat_minutes(RAW))
+    check('Table VII', 'one MOAT run (minutes): local GPU', '1.5', moat_minutes(RAW_L))
+    check('Table VII', 'all 63 runs (hours): Colab', '3.4', minutes['colab'] / 60)
+    check('Table VII', 'all 63 runs (hours): local GPU', '1.0', minutes['local'] / 60)
+    check('VI-A', 'pairs added by sharing on the local GPU: CNN (FedAvg minus alone)', '7.7', FL(F_, B, 'pairs') - FL(A_, B, 'pairs'))
+    check('VI-A', 'the federated SVM finds at least as many pairs as the federated CNN on both machines', 'True',
+          mean('SVM, federated', B, 'pairs') >= mean(F_, B, 'pairs') and FL('SVM, federated', B, 'pairs') >= FL(F_, B, 'pairs'), 'exact')
+    check('VI-B', 'MOAT CNN on the local GPU: false alarms on the own test rows (mean of 3 seeds, %)', '1.6', np.mean(fpr_l))
+    check('VI-C', 'on the local GPU some CNN means moved by up to 4.7 pairs', '4.7', largest_cnn)
+
+    local_lines = [f"Local GPU re-run ({os.path.basename(os.path.normpath(LOCAL))}): {len(RAW_L)} run files; identical tables: "
+                   f"{sum(r['identical_tables'] for r in identity_rows)} of {sum(r['tables'] for r in identity_rows)} "
+                   '(' + ', '.join(f"{r['model']} {r['identical_tables']}/{r['tables']}" for r in identity_rows) + ')',
+                   f"  run time of all 63 runs: Colab {minutes['colab'] / 60:.1f} h, local GPU {minutes['local'] / 60:.1f} h; "
+                   f"paper's 69 pairs found in every run of both machines: {every_both}, in at least one: {union_both}",
+                   f"  false alarms of the MOAT CNN on its own test rows on the local GPU (%), seeds 1-3: "
+                   + ' / '.join(f'{x:.2f}' for x in fpr_l)]
+
 checks = [c for c in checks if c]
 
 # ------------------------------------------------------------------ write everything
@@ -508,9 +684,11 @@ write('saved_tables.csv', saved_rows)
 write('provenance.csv', prov_rows)
 write('split.csv', split_rows)
 write('false_alarms.csv', alarm_rows)
+write('local_gpu_identity.csv', identity_rows)
+write('colab_vs_local_gpu.csv', comparison_rows)
 
 status = {s: sum(c['status'] == s for c in checks) for s in ('PASS', 'FAIL', 'NOT IN RUN FILES')}
-lines = [f'Run files read: {len(RAW)}',
+lines = [f'Run files read: {len(RAW)}' + (f' (Colab) + {len(RAW_L)} (local GPU)' if LOCAL else ''),
          f'Paper numbers checked: {len(checks)}: ' + ', '.join(f'{k} {v}' for k, v in status.items()),
          'Saved tables: ' + ', '.join(f"{r['table']} {r['status']}" for r in saved_rows if r['row'] == '(all)')]
 if prov_rows:
@@ -523,7 +701,7 @@ if prov_rows:
 lines += ['', 'FAILED checks:'] + [f"  {c['where']}: {c['claim']}: paper {c['paper']}, recomputed {c['recomputed']}" for c in checks
                                    if c['status'] == 'FAIL'] + ['  none' if not status['FAIL'] else '']
 lines += ['', 'False alarms of the MOAT CNN on its own test rows (%), seeds 1-3: ' + fa['false_alarms_own_test_rows_pct'] +
-          ' (MOAT reports an FPR of 0.7%)']
+          ' (MOAT reports an FPR of 0.7%)'] + local_lines
 with open(os.path.join(ARGS.out, 'summary.txt'), 'w', encoding='utf-8') as f:
     f.write('\n'.join(lines) + '\n')
 print('\n'.join(lines))

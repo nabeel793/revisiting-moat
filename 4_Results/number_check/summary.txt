@@ -1,8 +1,11 @@
-Run files read: 63
-Paper numbers checked: 278: PASS 271, FAIL 0, NOT IN RUN FILES 7
-Saved tables: all_runs.csv PASS, extension_pairs.csv PASS, extension_same.csv PASS, extension_own.csv PASS, reproduction.csv PASS, fewer_features.csv PASS, cost.csv (classical rows) PASS
+Run files read: 63 (Colab) + 63 (local GPU)
+Paper numbers checked: 325: PASS 318, FAIL 0, NOT IN RUN FILES 7
+Saved tables: all_runs.csv PASS, extension_pairs.csv PASS, extension_same.csv PASS, extension_own.csv PASS, reproduction.csv PASS, fewer_features.csv PASS, cost.csv (classical rows) PASS, local GPU: all_runs.csv PASS, local GPU: extension_pairs.csv PASS, local GPU: extension_same.csv PASS, local GPU: extension_own.csv PASS, local GPU: reproduction.csv PASS, local GPU: fewer_features.csv PASS, local GPU: cost.csv (classical rows) PASS
 
 FAILED checks:
   none
 
 False alarms of the MOAT CNN on its own test rows (%), seeds 1-3: 1.82 / 3.33 / 2.47 (MOAT reports an FPR of 0.7%)
+Local GPU re-run (PC_result): 63 run files; identical tables: 37 of 123 (CNN (all six setups) 0/18, DT (E1) 0/12, RF (E1) 0/12, KNN (E1) 12/12, NB (E1) 12/12, SVM (E1) 1/12, Voting (E1) 0/12, Linear SVM, FedAvg (E2) 12/12, RF with fewer features (E3) 0/21)
+  run time of all 63 runs: Colab 3.4 h, local GPU 1.0 h; paper's 69 pairs found in every run of both machines: 46, in at least one: 68
+  false alarms of the MOAT CNN on its own test rows on the local GPU (%), seeds 1-3: 1.43 / 1.88 / 1.41

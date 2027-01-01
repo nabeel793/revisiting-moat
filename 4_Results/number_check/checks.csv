@@ -7,7 +7,7 @@ Abstract,MOAT with 4x local training: the paper's,28.0,28.000,PASS
 Abstract,every node alone (CNN): pairs,27.3,27.333,PASS
 Abstract,sharing adds about 12 pairs,12,12.00,PASS
 Abstract,linear SVM with FedAvg: pairs,40.7,40.667,PASS
-Abstract,"SVM trains about 3,300 times faster (CNN 1,784 s / SVM 0.54 s)","3,300","3,303.70",PASS
+Abstract,"SVM trains about 3,300 times faster on Colab's CPU (CNN 1,784 s / SVM 0.54 s)","3,300","3,303.70",PASS
 Abstract,five classical classifiers alone: fewest pairs (NB),10,10.00,PASS
 Abstract,five classical classifiers alone: most pairs (DT),35,34.67,PASS
 Abstract,"voting is the most accurate on known attacks (highest own accuracy of all models, MOAT data)",Voting,Voting,PASS
@@ -255,7 +255,7 @@ Table VI,mean training rows of a MOAT node,"346,292","346,291.64",PASS
 V-E,"SVM predicts about 4,900 times faster","4,900","4,857.80",PASS
 V-E,CNN weights uploaded by 11 nodes over 20 rounds (MB),854,854.22,PASS
 V-E,SVM weights uploaded by 11 nodes over 20 rounds (MB),0.14,0.1390,PASS
-V-E,one MOAT run with the CNN on a CPU (hours),5.5,5.451,PASS
+V-E,one MOAT run with the CNN on Colab's CPU (hours),5.5,5.451,PASS
 V-E,KNN is the slowest classical model to predict,KNN,KNN,PASS
 V-E,KNN is the largest classical model,KNN,KNN,PASS
 VI-A,lone nodes find 27 to 28 pairs: CNN,27.3,27.333,PASS
@@ -277,3 +277,50 @@ VI-C,the ranges over the seeds reach 9 pairs,9,9.00,PASS
 VI-C,label-free averaging in time order: MOAT pairs / the paper's (one seed),21 / 14,"pilot of MOAT_CICIDS2017_v2 (seed 42), Colab output of 21 Dec 2026; same pilot with labels: 33 / 27",NOT IN RUN FILES
 VI-C,averaging rows with the same destination port: pairs / the paper's (one seed),22 / 18,"pilot of MOAT_CICIDS2017_v3 (seed 42), Colab output of 22 Dec 2026; no run file",NOT IN RUN FILES
 VI-C,N-BaIoT pilot: no gain from the data steps (five seeds),MOAT - plain FedAvg = -0.2 pairs,"MOAT_Reproduction.ipynb (N-BaIoT), Colab output of 21 Dec 2026; no run file",NOT IN RUN FILES
+Abstract,local GPU: largest change of a CNN mean between the machines (several pairs),4.7,4.667,PASS
+V-F,local GPU: run files read,63,63.00,PASS
+V-F,KNN (E1): identical tables on both machines,12 of 12,12 of 12,PASS
+V-F,NB (E1): identical tables on both machines,12 of 12,12 of 12,PASS
+V-F,"Linear SVM, FedAvg (E2): identical tables on both machines",12 of 12,12 of 12,PASS
+V-F,DT (E1): tables that differ between the machines,12 of 12,12 of 12,PASS
+V-F,RF (E1): tables that differ between the machines,12 of 12,12 of 12,PASS
+V-F,Voting (E1): tables that differ between the machines,12 of 12,12 of 12,PASS
+V-F,CNN: tables that differ between the machines (every run),18 of 18,18 of 18,PASS
+V-F,DT: largest change of a mean between the machines (pairs),5.7,5.667,PASS
+V-F,DT: the largest change is on averaging only,Averaging,Averaging,PASS
+V-F,local GPU: the four setups come in the paper's order in every seed,True,True,PASS
+V-F,averaging only on Colab: mean (range),16.3 (15-18),16.3 (15-18),PASS
+V-F,averaging only on the local GPU: mean (range),11.7 (11-13),11.7 (11-13),PASS
+V-F,averaging only on the local GPU is below the paper's 14,True,True,PASS
+V-F,both machines: paper's 69 pairs found in at least one of the six runs,68,68.00,PASS
+V-F,local PC: the CNN trains about 860 times slower than the federated SVM,860,856.52,PASS
+Table VII,"CNN, plain FedAvg: Colab, pairs (paper's)",5.0 (2.0),5.0 (2.0),PASS
+Table VII,"CNN, plain FedAvg: local GPU, pairs (paper's)",5.0 (2.0),5.0 (2.0),PASS
+Table VII,"CNN, bootstrapping only: Colab, pairs (paper's)",29.3 (19.7),29.3 (19.7),PASS
+Table VII,"CNN, bootstrapping only: local GPU, pairs (paper's)",29.7 (19.3),29.7 (19.3),PASS
+Table VII,"CNN, averaging only: Colab, pairs (paper's)",16.3 (13.0),16.3 (13.0),PASS
+Table VII,"CNN, averaging only: local GPU, pairs (paper's)",11.7 (9.3),11.7 (9.3),PASS
+Table VII,"CNN, MOAT: Colab, pairs (paper's)",39.3 (27.7),39.3 (27.7),PASS
+Table VII,"CNN, MOAT: local GPU, pairs (paper's)",35.7 (27.0),35.7 (27.0),PASS
+Table VII,"CNN, 4x local training: Colab, pairs (paper's)",30.3 (28.0),30.3 (28.0),PASS
+Table VII,"CNN, 4x local training: local GPU, pairs (paper's)",31.7 (28.3),31.7 (28.3),PASS
+Table VII,"CNN, every node alone: Colab, pairs (paper's)",27.3 (21.0),27.3 (21.0),PASS
+Table VII,"CNN, every node alone: local GPU, pairs (paper's)",28.0 (21.3),28.0 (21.3),PASS
+Table VII,"Linear SVM, FedAvg: Colab, pairs (paper's)",40.7 (27.3),40.7 (27.3),PASS
+Table VII,"Linear SVM, FedAvg: local GPU, pairs (paper's)",40.7 (27.3),40.7 (27.3),PASS
+Table VII,"DT, RF, voting alone, MOAT data: Colab","34.7, 13.3, 18.7","34.7, 13.3, 18.7",PASS
+Table VII,"DT, RF, voting alone, MOAT data: local GPU","33.0, 13.0, 19.7","33.0, 13.0, 19.7",PASS
+Table VII,"paper's 69 pairs: in all seeds, in any: Colab","53, 68","53, 68",PASS
+Table VII,"paper's 69 pairs: in all seeds, in any: local GPU","51, 61","51, 61",PASS
+Table VII,"false alarms, MOAT CNN (%): Colab",2.5,2.540,PASS
+Table VII,"false alarms, MOAT CNN (%): local GPU",1.6,1.571,PASS
+Table VII,"training time, CNN / federated SVM, on the CPU: Colab","3,300","3,303.70",PASS
+Table VII,"training time, CNN / federated SVM, on the CPU: local PC",860,856.52,PASS
+Table VII,one MOAT run (minutes): Colab,4.0,3.963,PASS
+Table VII,one MOAT run (minutes): local GPU,1.5,1.539,PASS
+Table VII,all 63 runs (hours): Colab,3.4,3.394,PASS
+Table VII,all 63 runs (hours): local GPU,1.0,0.998,PASS
+VI-A,pairs added by sharing on the local GPU: CNN (FedAvg minus alone),7.7,7.667,PASS
+VI-A,the federated SVM finds at least as many pairs as the federated CNN on both machines,True,True,PASS
+VI-B,"MOAT CNN on the local GPU: false alarms on the own test rows (mean of 3 seeds, %)",1.6,1.571,PASS
+VI-C,on the local GPU some CNN means moved by up to 4.7 pairs,4.7,4.667,PASS

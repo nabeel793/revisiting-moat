@@ -1,0 +1,10 @@
+model,tables,identical_tables,tables_with_the_same_pairs,pairs_that_change_in_total,largest_change_of_attack_accuracy_points
+CNN (all six setups),18,0,2,126,49.77
+DT (E1),12,0,0,91,50.03
+RF (E1),12,0,4,9,43.52
+KNN (E1),12,12,12,0,0.0
+NB (E1),12,12,12,0,0.0
+SVM (E1),12,1,12,0,1.43
+Voting (E1),12,0,5,9,43.95
+"Linear SVM, FedAvg (E2)",12,12,12,0,0.0
+RF with fewer features (E3),21,0,6,22,42.82

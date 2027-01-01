@@ -6,3 +6,10 @@ extension_own.csv,(all),(all),34 cells,34 equal,PASS
 reproduction.csv,(all),(all),36 cells,36 equal,PASS
 fewer_features.csv,(all),(all),32 cells,32 equal,PASS
 cost.csv (classical rows),(all),(all),15 cells,15 equal,PASS
+local GPU: all_runs.csv,(all),(all),102 rows,102 equal,PASS
+local GPU: extension_pairs.csv,(all),(all),34 cells,34 equal,PASS
+local GPU: extension_same.csv,(all),(all),34 cells,34 equal,PASS
+local GPU: extension_own.csv,(all),(all),34 cells,34 equal,PASS
+local GPU: reproduction.csv,(all),(all),36 cells,36 equal,PASS
+local GPU: fewer_features.csv,(all),(all),32 cells,32 equal,PASS
+local GPU: cost.csv (classical rows),(all),(all),15 cells,15 equal,PASS
