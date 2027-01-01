@@ -1,0 +1,12 @@
+# Revisiting MOAT (CSE553): Python packages
+# verify_results.py needs only numpy; report_figures.py needs numpy and matplotlib. The experiments need all five.
+# Python 3.10 or newer.
+# PyTorch with CUDA: install it FIRST with the command that https://pytorch.org/get-started/locally/ gives for your system;
+# a plain "pip install torch" may install a version without GPU support.
+# The reported runs (Colab, 25 Dec 2026) used Colab's preinstalled packages; their versions were not recorded.
+# The local tests of 31 Dec 2026 (CPU only) used the versions in the comments.
+torch            # tested: 2.15.0 (CPU build)
+numpy            # tested: 2.4.6
+pandas           # tested: 3.1.2
+scikit-learn     # tested: 1.9.1
+matplotlib       # tested: 3.11.2

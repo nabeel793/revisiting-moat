@@ -1,0 +1,26 @@
+# Only the code and its results go to GitHub.
+
+# Our own documents: the paper, the slides, the figures and our viva notes
+1_Paper/
+2_Slides/
+5_Figures/
+Viva_Preparation.txt
+
+# The MOAT paper PDF is under IEEE copyright: never upload it
+0_Original Paper/
+MOAT_Original_Paper.pdf
+
+# Lock files that Office makes while a file is open in PowerPoint or Word
+~$*
+
+# The dataset (about 0.9 GB) and files made by new runs
+cic-ids2017/
+*.pcap_ISCX.csv
+*.part
+moat_results/
+moat_results_*.zip
+
+# Python and Jupyter caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

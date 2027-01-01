@@ -1,0 +1,279 @@
+where,claim,paper,recomputed,status
+Abstract,"MOAT: unseen pairs, mean of 3 seeds",39.3,39.333,PASS
+Abstract,MOAT: pairs that are also the paper's,27.7,27.667,PASS
+Abstract,paper's 69 pairs found in at least one seed,68,68.00,PASS
+Abstract,MOAT with 4x local training: pairs,30.3,30.333,PASS
+Abstract,MOAT with 4x local training: the paper's,28.0,28.000,PASS
+Abstract,every node alone (CNN): pairs,27.3,27.333,PASS
+Abstract,sharing adds about 12 pairs,12,12.00,PASS
+Abstract,linear SVM with FedAvg: pairs,40.7,40.667,PASS
+Abstract,"SVM trains about 3,300 times faster (CNN 1,784 s / SVM 0.54 s)","3,300","3,303.70",PASS
+Abstract,five classical classifiers alone: fewest pairs (NB),10,10.00,PASS
+Abstract,five classical classifiers alone: most pairs (DT),35,34.67,PASS
+Abstract,"voting is the most accurate on known attacks (highest own accuracy of all models, MOAT data)",Voting,Voting,PASS
+III-A,flows in the eight files,"2,830,743","label counts of the eight files, streamed from the Hugging Face copy on 21 Dec 2026 (03_Datasets/label_counts_2026-12-21.log)",NOT IN RUN FILES
+III-A,normal flows (the row-count check of the code passed on Colab),"2,273,097","2,273,097.00",PASS
+Table I,node 1: copies by bootstrapping,106,106.00,PASS
+Table I,node 2: copies by bootstrapping,2,2.00,PASS
+Table I,node 3: copies by bootstrapping,21,21.00,PASS
+Table I,node 4: copies by bootstrapping,1,1.00,PASS
+Table I,node 5: copies by bootstrapping,38,38.00,PASS
+Table I,node 6: copies by bootstrapping,36,36.00,PASS
+Table I,node 7: copies by bootstrapping,27,27.00,PASS
+Table I,node 8: copies by bootstrapping,2,2.00,PASS
+Table I,node 9: copies by bootstrapping,36,36.00,PASS
+Table I,node 10: copies by bootstrapping,138,138.00,PASS
+Table I,node 11: copies by bootstrapping,317,317.00,PASS
+III-B,"test rows: at most 5,000 per class and node",5000,"5,000.00",PASS
+III-C,XSS flows repeated (copies),317,317.00,PASS
+III-D,MOAT run on the T4: minutes (mean of the 3 federated MOAT runs),4.0,3.974,PASS
+III-D,"MOAT run on the T4: minutes (mean of federated and alone runs, as printed by the notebook)",4.0,3.963,PASS
+III-D,without weight decay: MOAT pairs / of them the paper's (one seed),23 / 16,"pilot of MOAT_CICIDS2017_v3 (seed 42), Colab output of 22 Dec 2026; no run file",NOT IN RUN FILES
+Table III,Federated: pairs per seed,"4, 6, 5","4, 6, 5",PASS
+Table III,Federated: mean pairs,5.0,5.000,PASS
+Table III,Federated: bands >90 / 80-90 / 70-80,1.3/0.7/3.0,1.3/0.7/3.0,PASS
+Table III,Federated: the paper's pairs (mean),2.0,2.000,PASS
+Table III,Federated: own-attack accuracy (mean),71.3,71.267,PASS
+Table III,Federated: own-attack accuracy range,67.6-75.1,67.6-75.1,PASS
+Table III,Federated: range of the paper's pairs,2-2,2-2,PASS
+Table III,Bootstrapping only: pairs per seed,"31, 33, 24","31, 33, 24",PASS
+Table III,Bootstrapping only: mean pairs,29.3,29.333,PASS
+Table III,Bootstrapping only: bands >90 / 80-90 / 70-80,11.3/4.0/14.0,11.3/4.0/14.0,PASS
+Table III,Bootstrapping only: the paper's pairs (mean),19.7,19.667,PASS
+Table III,Bootstrapping only: own-attack accuracy (mean),97.3,97.300,PASS
+Table III,Bootstrapping only: own-attack accuracy range,96.5-97.8,96.5-97.8,PASS
+Table III,Bootstrapping only: range of the paper's pairs,18-22,18-22,PASS
+Table III,Averaging only: pairs per seed,"15, 16, 18","15, 16, 18",PASS
+Table III,Averaging only: mean pairs,16.3,16.333,PASS
+Table III,Averaging only: bands >90 / 80-90 / 70-80,4.7/8.3/3.3,4.7/8.3/3.3,PASS
+Table III,Averaging only: the paper's pairs (mean),13.0,13.000,PASS
+Table III,Averaging only: own-attack accuracy (mean),77.6,77.600,PASS
+Table III,Averaging only: own-attack accuracy range,76.8-78.1,76.8-78.1,PASS
+Table III,Averaging only: range of the paper's pairs,11-14,11-14,PASS
+Table III,MOAT: pairs per seed,"35, 40, 43","35, 40, 43",PASS
+Table III,MOAT: mean pairs,39.3,39.333,PASS
+Table III,MOAT: bands >90 / 80-90 / 70-80,21.3/7.3/10.7,21.3/7.3/10.7,PASS
+Table III,MOAT: the paper's pairs (mean),27.7,27.667,PASS
+Table III,MOAT: own-attack accuracy (mean),97.5,97.467,PASS
+Table III,MOAT: own-attack accuracy range,95.9-98.5,95.9-98.5,PASS
+Table III,MOAT: range of the paper's pairs,27-29,27-29,PASS
+Table III,"MOAT, every node alone: pairs per seed","25, 30, 27","25, 30, 27",PASS
+Table III,"MOAT, every node alone: mean pairs",27.3,27.333,PASS
+Table III,"MOAT, every node alone: bands >90 / 80-90 / 70-80",16.7/4.3/6.3,16.7/4.3/6.3,PASS
+Table III,"MOAT, every node alone: the paper's pairs (mean)",21.0,21.000,PASS
+Table III,"MOAT, every node alone: own-attack accuracy (mean)",97.8,97.800,PASS
+Table III,"MOAT, every node alone: own-attack accuracy range",97.2-98.6,97.2-98.6,PASS
+Table III,"MOAT, every node alone: range of the paper's pairs",20-22,20-22,PASS
+Table III,"MOAT, 4x training per round: pairs per seed","29, 31, 31","29, 31, 31",PASS
+Table III,"MOAT, 4x training per round: mean pairs",30.3,30.333,PASS
+Table III,"MOAT, 4x training per round: bands >90 / 80-90 / 70-80",18.0/5.7/6.7,18.0/5.7/6.7,PASS
+Table III,"MOAT, 4x training per round: the paper's pairs (mean)",28.0,28.000,PASS
+Table III,"MOAT, 4x training per round: own-attack accuracy (mean)",97.0,96.967,PASS
+Table III,"MOAT, 4x training per round: own-attack accuracy range",96.4-97.5,96.4-97.5,PASS
+Table III,"MOAT, 4x training per round: range of the paper's pairs",27-29,27-29,PASS
+V-A,the four setups come in the paper's order in every seed,True,True,PASS
+V-A,paper's pairs found in every seed,53,53.00,PASS
+V-A,the only paper pair never found,"(2,1)","(2,1)",PASS
+V-A,MOAT pairs found in every seed but not in the paper,"(5,7) (5,8) (5,10) (5,11) (7,6)","(5,7) (5,8) (5,10) (5,11) (7,6)",PASS
+V-A,4x training: pairs in >= 2 seeds that are not the paper's,0,0.00,PASS
+V-A,4x training: the paper's pairs among them,29,29.00,PASS
+V-A,4x training: paper pairs missing,"(2,1) (11,8)","(2,1) (11,8)",PASS
+V-B,pairs of the lone CNN nodes in >= 2 seeds,28,28.00,PASS
+V-B,"of them also found with sharing (MOAT, >= 2 seeds)",26,26.00,PASS
+V-B,the pairs named in the text are pairs of the lone nodes (>= 2 seeds),"(1,8) (1,9) (2,3) (2,4) (3,2) (4,2) (4,3) (5,6) (5,10) (5,11) (6,5) (6,10) (6,11) (10,11) (11,10)","(1,8) (1,9) (2,3) (2,4) (3,2) (4,2) (4,3) (5,6) (5,10) (5,11) (6,5) (6,10) (6,11) (10,11) (11,10)",PASS
+V-B,pairs highlighted by MOAT that sharing adds,"(5,3) (10,8) (11,8)","(5,3) (10,8) (11,8)",PASS
+Table IV,"CNN, federated, Plain: pairs",5.0,5.000,PASS
+Table IV,"CNN, federated, Plain: the paper's",2.0,2.000,PASS
+Table IV,"CNN, federated, Plain: own (%)",71.3,71.267,PASS
+Table IV,"CNN, federated, Bootstrapping: pairs",29.3,29.333,PASS
+Table IV,"CNN, federated, Bootstrapping: the paper's",19.7,19.667,PASS
+Table IV,"CNN, federated, Bootstrapping: own (%)",97.3,97.300,PASS
+Table IV,"CNN, federated, Averaging: pairs",16.3,16.333,PASS
+Table IV,"CNN, federated, Averaging: the paper's",13.0,13.000,PASS
+Table IV,"CNN, federated, Averaging: own (%)",77.6,77.600,PASS
+Table IV,"CNN, federated, Both (MOAT): pairs",39.3,39.333,PASS
+Table IV,"CNN, federated, Both (MOAT): the paper's",27.7,27.667,PASS
+Table IV,"CNN, federated, Both (MOAT): own (%)",97.5,97.467,PASS
+Table IV,"SVM, federated, Plain: pairs",7.0,7.000,PASS
+Table IV,"SVM, federated, Plain: the paper's",2.0,2.000,PASS
+Table IV,"SVM, federated, Plain: own (%)",73.4,73.433,PASS
+Table IV,"SVM, federated, Bootstrapping: pairs",32.7,32.667,PASS
+Table IV,"SVM, federated, Bootstrapping: the paper's",20.3,20.333,PASS
+Table IV,"SVM, federated, Bootstrapping: own (%)",96.0,96.000,PASS
+Table IV,"SVM, federated, Averaging: pairs",18.0,18.000,PASS
+Table IV,"SVM, federated, Averaging: the paper's",8.0,8.000,PASS
+Table IV,"SVM, federated, Averaging: own (%)",82.5,82.533,PASS
+Table IV,"SVM, federated, Both (MOAT): pairs",40.7,40.667,PASS
+Table IV,"SVM, federated, Both (MOAT): the paper's",27.3,27.333,PASS
+Table IV,"SVM, federated, Both (MOAT): own (%)",98.8,98.800,PASS
+Table IV,"CNN alone, Both (MOAT): pairs",27.3,27.333,PASS
+Table IV,"CNN alone, Both (MOAT): the paper's",21.0,21.000,PASS
+Table IV,"CNN alone, Both (MOAT): own (%)",97.8,97.800,PASS
+Table IV,"DT, Plain: pairs",13.7,13.667,PASS
+Table IV,"DT, Plain: the paper's",1.3,1.333,PASS
+Table IV,"DT, Plain: own (%)",96.8,96.800,PASS
+Table IV,"DT, Bootstrapping: pairs",18.7,18.667,PASS
+Table IV,"DT, Bootstrapping: the paper's",11.3,11.333,PASS
+Table IV,"DT, Bootstrapping: own (%)",99.7,99.733,PASS
+Table IV,"DT, Averaging: pairs",18.3,18.333,PASS
+Table IV,"DT, Averaging: the paper's",7.0,7.000,PASS
+Table IV,"DT, Averaging: own (%)",95.4,95.367,PASS
+Table IV,"DT, Both (MOAT): pairs",34.7,34.667,PASS
+Table IV,"DT, Both (MOAT): the paper's",16.3,16.333,PASS
+Table IV,"DT, Both (MOAT): own (%)",99.6,99.567,PASS
+Table IV,"RF, Plain: pairs",6.3,6.333,PASS
+Table IV,"RF, Plain: the paper's",0.0,0.000,PASS
+Table IV,"RF, Plain: own (%)",94.6,94.633,PASS
+Table IV,"RF, Bootstrapping: pairs",9.7,9.667,PASS
+Table IV,"RF, Bootstrapping: the paper's",7.7,7.667,PASS
+Table IV,"RF, Bootstrapping: own (%)",99.2,99.233,PASS
+Table IV,"RF, Averaging: pairs",10.0,10.000,PASS
+Table IV,"RF, Averaging: the paper's",7.0,7.000,PASS
+Table IV,"RF, Averaging: own (%)",91.0,91.000,PASS
+Table IV,"RF, Both (MOAT): pairs",13.3,13.333,PASS
+Table IV,"RF, Both (MOAT): the paper's",10.7,10.667,PASS
+Table IV,"RF, Both (MOAT): own (%)",99.7,99.733,PASS
+Table IV,"KNN, Plain: pairs",10.0,10.000,PASS
+Table IV,"KNN, Plain: the paper's",1.7,1.667,PASS
+Table IV,"KNN, Plain: own (%)",93.3,93.267,PASS
+Table IV,"KNN, Bootstrapping: pairs",20.0,20.000,PASS
+Table IV,"KNN, Bootstrapping: the paper's",13.7,13.667,PASS
+Table IV,"KNN, Bootstrapping: own (%)",99.4,99.367,PASS
+Table IV,"KNN, Averaging: pairs",12.3,12.333,PASS
+Table IV,"KNN, Averaging: the paper's",6.0,6.000,PASS
+Table IV,"KNN, Averaging: own (%)",95.7,95.667,PASS
+Table IV,"KNN, Both (MOAT): pairs",24.0,24.000,PASS
+Table IV,"KNN, Both (MOAT): the paper's",16.7,16.667,PASS
+Table IV,"KNN, Both (MOAT): own (%)",99.6,99.567,PASS
+Table IV,"NB, Plain: pairs",11.3,11.333,PASS
+Table IV,"NB, Plain: the paper's",2.0,2.000,PASS
+Table IV,"NB, Plain: own (%)",95.2,95.233,PASS
+Table IV,"NB, Bootstrapping: pairs",14.7,14.667,PASS
+Table IV,"NB, Bootstrapping: the paper's",11.3,11.333,PASS
+Table IV,"NB, Bootstrapping: own (%)",97.5,97.467,PASS
+Table IV,"NB, Averaging: pairs",8.7,8.667,PASS
+Table IV,"NB, Averaging: the paper's",4.0,4.000,PASS
+Table IV,"NB, Averaging: own (%)",93.6,93.567,PASS
+Table IV,"NB, Both (MOAT): pairs",10.0,10.000,PASS
+Table IV,"NB, Both (MOAT): the paper's",10.0,10.000,PASS
+Table IV,"NB, Both (MOAT): own (%)",99.4,99.367,PASS
+Table IV,"SVM, Plain: pairs",8.7,8.667,PASS
+Table IV,"SVM, Plain: the paper's",2.0,2.000,PASS
+Table IV,"SVM, Plain: own (%)",79.7,79.700,PASS
+Table IV,"SVM, Bootstrapping: pairs",24.0,24.000,PASS
+Table IV,"SVM, Bootstrapping: the paper's",17.0,17.000,PASS
+Table IV,"SVM, Bootstrapping: own (%)",97.9,97.867,PASS
+Table IV,"SVM, Averaging: pairs",16.7,16.667,PASS
+Table IV,"SVM, Averaging: the paper's",8.0,8.000,PASS
+Table IV,"SVM, Averaging: own (%)",95.0,94.967,PASS
+Table IV,"SVM, Both (MOAT): pairs",28.0,28.000,PASS
+Table IV,"SVM, Both (MOAT): the paper's",22.0,22.000,PASS
+Table IV,"SVM, Both (MOAT): own (%)",99.7,99.700,PASS
+Table IV,"Voting, Plain: pairs",8.0,8.000,PASS
+Table IV,"Voting, Plain: the paper's",1.7,1.667,PASS
+Table IV,"Voting, Plain: own (%)",95.3,95.267,PASS
+Table IV,"Voting, Bootstrapping: pairs",12.3,12.333,PASS
+Table IV,"Voting, Bootstrapping: the paper's",10.3,10.333,PASS
+Table IV,"Voting, Bootstrapping: own (%)",99.8,99.833,PASS
+Table IV,"Voting, Averaging: pairs",9.3,9.333,PASS
+Table IV,"Voting, Averaging: the paper's",6.0,6.000,PASS
+Table IV,"Voting, Averaging: own (%)",95.3,95.300,PASS
+Table IV,"Voting, Both (MOAT): pairs",18.7,18.667,PASS
+Table IV,"Voting, Both (MOAT): the paper's",15.3,15.333,PASS
+Table IV,"Voting, Both (MOAT): own (%)",99.8,99.800,PASS
+V-C,"federated SVM, MOAT data: range",40-41,40-41,PASS
+V-C,pairs in >= 2 seeds: CNN (MOAT),41,41.00,PASS
+V-C,pairs in >= 2 seeds: federated SVM,41,41.00,PASS
+V-C,of them shared,34,34.00,PASS
+V-C,pairs in >= 2 seeds: SVM alone,29,29.00,PASS
+V-C,shared by CNN alone and SVM alone,24,24.00,PASS
+V-C,"DT, MOAT data: range",31-40,31-40,PASS
+V-C,federated CNN without data steps: own attack rows found (%),44,43.60,PASS
+V-C,"classical models alone, plain data: lowest own accuracy",79.7,79.700,PASS
+V-C,"classical models alone, plain data: highest own accuracy",96.8,96.800,PASS
+V-C,every model on MOAT data: lowest own accuracy,97.0,96.967,PASS
+V-C,every model on MOAT data: highest own accuracy,99.8,99.800,PASS
+V-C,unseen attack rows found on MOAT data: RF (%),12,12.20,PASS
+V-C,unseen attack rows found on MOAT data: NB (%),9,9.30,PASS
+V-C,unseen attack rows found on MOAT data: DT (%),30,29.60,PASS
+Table V,RF: pairs,13.3,13.333,PASS
+Table V,RF: range,11-15,11-15,PASS
+Table V,RF: the paper's,10.7,10.667,PASS
+Table V,RF: own (%),99.7,99.733,PASS
+Table V,"PCA, 10 parts: pairs",19.0,19.000,PASS
+Table V,"PCA, 10 parts: range",19-19,19-19,PASS
+Table V,"PCA, 10 parts: the paper's",15.3,15.333,PASS
+Table V,"PCA, 10 parts: own (%)",99.6,99.567,PASS
+Table V,"PCA, 20 parts: pairs",14.0,14.000,PASS
+Table V,"PCA, 20 parts: range",12-16,12-16,PASS
+Table V,"PCA, 20 parts: the paper's",11.3,11.333,PASS
+Table V,"PCA, 20 parts: own (%)",99.7,99.700,PASS
+Table V,without port: pairs,11.7,11.667,PASS
+Table V,without port: range,11-13,11-13,PASS
+Table V,without port: the paper's,10.0,10.000,PASS
+Table V,without port: own (%),99.5,99.533,PASS
+Table V,without flags: pairs,15.7,15.667,PASS
+Table V,without flags: range,15-16,15-16,PASS
+Table V,without flags: the paper's,11.7,11.667,PASS
+Table V,without flags: own (%),99.6,99.600,PASS
+Table V,without timing: pairs,22.0,22.000,PASS
+Table V,without timing: range,19-26,19-26,PASS
+Table V,without timing: the paper's,11.7,11.667,PASS
+Table V,without timing: own (%),99.8,99.800,PASS
+Table V,without rates and windows: pairs,15.7,15.667,PASS
+Table V,without rates and windows: range,14-17,14-17,PASS
+Table V,without rates and windows: the paper's,12.3,12.333,PASS
+Table V,without rates and windows: own (%),99.6,99.633,PASS
+Table V,without sizes and counts: pairs,11.7,11.667,PASS
+Table V,without sizes and counts: range,11-12,11-12,PASS
+Table V,without sizes and counts: the paper's,5.0,5.000,PASS
+Table V,without sizes and counts: own (%),99.5,99.467,PASS
+V-D,without sizes and counts: the paper's pairs in every seed,"5, 5, 5","5, 5, 5",PASS
+Table VI,DT: training (s) (paper rounds cost.csv),0.37,0.3700,PASS
+Table VI,"DT: prediction (ms per 1,000 rows) (paper rounds cost.csv)",0.079,0.07900,PASS
+Table VI,DT: size (KB) (paper rounds cost.csv),3.5,3.500,PASS
+Table VI,RF: training (s) (paper rounds cost.csv),2.50,2.5000,PASS
+Table VI,"RF: prediction (ms per 1,000 rows) (paper rounds cost.csv)",3.51,3.5130,PASS
+Table VI,RF: size (KB) (paper rounds cost.csv),450,450.10,PASS
+Table VI,KNN: training (s) (paper rounds cost.csv),0.00,0.0000,PASS
+Table VI,"KNN: prediction (ms per 1,000 rows) (paper rounds cost.csv)",187,186.91,PASS
+Table VI,KNN: size (KB) (paper rounds cost.csv),"6,401","6,400.70",PASS
+Table VI,NB: training (s) (paper rounds cost.csv),0.01,0.0100,PASS
+Table VI,"NB: prediction (ms per 1,000 rows) (paper rounds cost.csv)",1.75,1.7520,PASS
+Table VI,NB: size (KB) (paper rounds cost.csv),3.1,3.100,PASS
+Table VI,SVM: training (s) (paper rounds cost.csv),0.49,0.4900,PASS
+Table VI,"SVM: prediction (ms per 1,000 rows) (paper rounds cost.csv)",1.65,1.6540,PASS
+Table VI,SVM: size (KB) (paper rounds cost.csv),3.5,3.500,PASS
+Table VI,"SVM, federated: training (s) (paper rounds cost.csv)",0.54,0.5400,PASS
+Table VI,"SVM, federated: prediction (ms per 1,000 rows) (paper rounds cost.csv)",0.171,0.17100,PASS
+Table VI,"SVM, federated: size (KB) (paper rounds cost.csv)",0.6,0.600,PASS
+Table VI,CNN: training (s) (paper rounds cost.csv),"1,784","1,784.00",PASS
+Table VI,"CNN: prediction (ms per 1,000 rows) (paper rounds cost.csv)",831,830.68,PASS
+Table VI,CNN: size (KB) (paper rounds cost.csv),"3,883","3,882.80",PASS
+Table VI,mean rows a MOAT node trains on over 20 rounds,"865,729","865,729.09",PASS
+Table VI,mean training rows of a MOAT node,"346,292","346,291.64",PASS
+V-E,"SVM predicts about 4,900 times faster","4,900","4,857.80",PASS
+V-E,CNN weights uploaded by 11 nodes over 20 rounds (MB),854,854.22,PASS
+V-E,SVM weights uploaded by 11 nodes over 20 rounds (MB),0.14,0.1390,PASS
+V-E,one MOAT run with the CNN on a CPU (hours),5.5,5.451,PASS
+V-E,KNN is the slowest classical model to predict,KNN,KNN,PASS
+V-E,KNN is the largest classical model,KNN,KNN,PASS
+VI-A,lone nodes find 27 to 28 pairs: CNN,27.3,27.333,PASS
+VI-A,lone nodes find 27 to 28 pairs: linear SVM,28.0,28.000,PASS
+VI-A,data steps take the federated SVM from 7.0 to 40.7,7.0,7.000,PASS
+VI-A,pairs added by sharing: CNN (FedAvg minus alone),12.0,12.000,PASS
+VI-A,pairs added by sharing: linear SVM (FedAvg minus alone),12.7,12.667,PASS
+VI-A,voting finds about half as many unseen pairs as DT,0.54,0.5385,PASS
+VI-B,centralized pilot: pairs,0,"pilot of MOAT_CICIDS2017_v2 (seed 42), Colab output of 21 Dec 2026; no run file",NOT IN RUN FILES
+VI-B,MOAT's stated layers: pairs / the paper's (one seed),37 / 29,"pilot of MOAT_CICIDS2017_v2 (seed 42), Colab output of 21 Dec 2026; same pilot with our layers: 33 / 27",NOT IN RUN FILES
+VI-B,"MOAT CNN: false alarms on the own test rows (mean of 3 seeds, %)",2.5,2.540,PASS
+VI-B,"MOAT CNN: false alarms, range over the seeds (%)",1.8-3.3,1.8-3.3,PASS
+VI-B,averaging bands closer to MOAT's Fig. 5 (3/8/3) than to its Table I (3/3/8),True,True,PASS
+VI-C,test rows that are copies of training rows: attacks affected (all but DoS Hulk),10,10.00,PASS
+VI-C,node 11: test attack rows without bootstrapping,65,65.00,PASS
+VI-C,node 10: test attack rows without bootstrapping,150,150.00,PASS
+VI-C,node 1: test attack rows without bootstrapping,196,196.00,PASS
+VI-C,the ranges over the seeds reach 9 pairs,9,9.00,PASS
+VI-C,label-free averaging in time order: MOAT pairs / the paper's (one seed),21 / 14,"pilot of MOAT_CICIDS2017_v2 (seed 42), Colab output of 21 Dec 2026; same pilot with labels: 33 / 27",NOT IN RUN FILES
+VI-C,averaging rows with the same destination port: pairs / the paper's (one seed),22 / 18,"pilot of MOAT_CICIDS2017_v3 (seed 42), Colab output of 22 Dec 2026; no run file",NOT IN RUN FILES
+VI-C,N-BaIoT pilot: no gain from the data steps (five seeds),MOAT - plain FedAvg = -0.2 pairs,"MOAT_Reproduction.ipynb (N-BaIoT), Colab output of 21 Dec 2026; no run file",NOT IN RUN FILES

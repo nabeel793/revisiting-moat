@@ -1,0 +1,8 @@
+Run files read: 63
+Paper numbers checked: 278: PASS 271, FAIL 0, NOT IN RUN FILES 7
+Saved tables: all_runs.csv PASS, extension_pairs.csv PASS, extension_same.csv PASS, extension_own.csv PASS, reproduction.csv PASS, fewer_features.csv PASS, cost.csv (classical rows) PASS
+
+FAILED checks:
+  none
+
+False alarms of the MOAT CNN on its own test rows (%), seeds 1-3: 1.82 / 3.33 / 2.47 (MOAT reports an FPR of 0.7%)

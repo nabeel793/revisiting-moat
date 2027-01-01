@@ -1,0 +1,35 @@
+method,data,false_alarms_own_test_rows_pct,false_alarms_own_mean,false_alarms_all_test_rows_mean,own_attack_rows_found_mean,unseen_attack_rows_found_mean
+"CNN, federated",Plain,0.97 / 1.33 / 0.66,0.99,1.4,43.6,4.0
+"CNN, federated",Bootstrapping,3.53 / 4.06 / 2.85,3.48,5.5,98.1,23.4
+"CNN, federated",Averaging,0.50 / 0.55 / 0.29,0.45,0.79,55.6,11.9
+"CNN, federated",Both (MOAT),1.82 / 3.33 / 2.47,2.54,5.04,97.4,33.2
+CNN alone,Both (MOAT),1.21 / 1.49 / 1.77,1.49,3.94,97.1,25.3
+"CNN, 4x training",Both (MOAT),2.29 / 1.29 / 1.18,1.59,3.2,95.6,27.1
+"SVM, federated",Plain,1.27 / 1.21 / 1.24,1.24,1.8,48.1,7.2
+"SVM, federated",Bootstrapping,6.14 / 5.91 / 5.87,5.98,8.68,97.9,27.4
+"SVM, federated",Averaging,0.25 / 0.21 / 0.19,0.22,0.68,65.2,15.7
+"SVM, federated",Both (MOAT),1.25 / 1.39 / 1.31,1.32,2.67,99.0,38.0
+DT,Plain,0.05 / 0.04 / 0.03,0.04,0.82,93.6,10.4
+DT,Bootstrapping,0.10 / 0.07 / 0.10,0.09,0.73,99.6,15.4
+DT,Averaging,0.07 / 0.09 / 0.11,0.09,0.24,90.8,17.0
+DT,Both (MOAT),0.26 / 0.28 / 0.19,0.24,0.46,99.4,29.6
+RF,Plain,0.01 / 0.01 / 0.01,0.01,0.75,89.3,4.3
+RF,Bootstrapping,0.02 / 0.02 / 0.02,0.02,1.03,98.5,8.0
+RF,Averaging,0.00 / 0.00 / 0.00,0.0,0.05,82.0,8.3
+RF,Both (MOAT),0.00 / 0.01 / 0.01,0.01,0.05,99.4,12.2
+KNN,Plain,0.06 / 0.08 / 0.06,0.07,0.46,86.7,7.3
+KNN,Bootstrapping,0.25 / 0.32 / 0.29,0.29,0.87,99.0,14.4
+KNN,Averaging,0.06 / 0.10 / 0.08,0.08,0.31,91.4,11.2
+KNN,Both (MOAT),0.44 / 0.40 / 0.35,0.4,1.04,99.5,21.1
+NB,Plain,3.21 / 3.57 / 3.36,3.38,3.97,93.8,12.3
+NB,Bootstrapping,3.63 / 3.51 / 3.86,3.67,4.15,98.7,14.2
+NB,Averaging,0.29 / 0.23 / 0.29,0.27,0.5,87.4,8.5
+NB,Both (MOAT),0.29 / 0.29 / 0.25,0.27,0.43,99.0,9.3
+SVM,Plain,0.85 / 0.81 / 0.78,0.81,1.91,60.2,6.8
+SVM,Bootstrapping,2.92 / 2.85 / 2.76,2.84,4.42,98.5,18.6
+SVM,Averaging,0.07 / 0.08 / 0.06,0.07,0.42,90.0,13.7
+SVM,Both (MOAT),0.36 / 0.41 / 0.30,0.36,1.32,99.7,23.0
+Voting,Plain,0.02 / 0.01 / 0.01,0.01,0.51,90.5,6.0
+Voting,Bootstrapping,0.05 / 0.06 / 0.04,0.05,0.74,99.7,10.0
+Voting,Averaging,0.00 / 0.00 / 0.01,0.0,0.08,90.6,8.3
+Voting,Both (MOAT),0.04 / 0.04 / 0.03,0.04,0.17,99.7,15.6
